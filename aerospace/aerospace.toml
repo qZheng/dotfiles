@@ -1,14 +1,27 @@
 config-version = 2
 start-at-login = true
-after-startup-command = ['exec-and-forget borders active_color=0xffffffff inactive_color=0x00000000 width=2.0 hidpi=on']
+
+# Appearance
+after-startup-command = [
+    'exec-and-forget borders active_color=0xffffffff inactive_color=0x00000000 width=2.0 hidpi=on'
+]
+
+# Layout
 enable-normalization-flatten-containers = true
 enable-normalization-opposite-orientation-for-nested-containers = true
 accordion-padding = 30
 default-root-container-layout = 'tiles'
 default-root-container-orientation = 'horizontal'
+
+# Mouse behaviour
 on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
 automatically-unhide-macos-hidden-apps = false
-persistent-workspaces = ['Y', 'U', 'I', 'O', 'P', 'N', 'M']
+
+# Workspaces
+persistent-workspaces = [
+    'Y', 'U', 'I', 'O', 'P', 'N', 'M',
+    '2-Y', '2-U', '2-I', '2-O', '2-P', '2-N', '2-M'
+]
 
 [gaps]
 inner.horizontal = 1
@@ -19,31 +32,37 @@ outer.top = 1
 outer.bottom = 1
 
 [mode.main.binding]
-# Focus across monitors
+
+# Focus across windows and monitors
 alt-h = 'focus --boundaries all-monitors-outer-frame left'
 alt-j = 'focus --boundaries all-monitors-outer-frame down'
 alt-k = 'focus --boundaries all-monitors-outer-frame up'
 alt-l = 'focus --boundaries all-monitors-outer-frame right'
-# Move
+
+# Move windows
 alt-shift-h = 'move left'
 alt-shift-j = 'move down'
 alt-shift-k = 'move up'
 alt-shift-l = 'move right'
-# Resize
+
+# Resize windows
 alt-ctrl-h = 'resize width -50'
 alt-ctrl-l = 'resize width +50'
 alt-ctrl-j = 'resize height -50'
 alt-ctrl-k = 'resize height +50'
 alt-minus = 'resize smart -50'
 alt-equal = 'resize smart +50'
-# Workspaces
+
+# Primary workspaces
 alt-y = 'workspace Y'
 alt-u = 'workspace U'
 alt-i = 'workspace I'
 alt-o = 'workspace O'
-alt-n = 'workspace N'
 alt-p = ['workspace P', 'exec-and-forget ~/.config/aerospace/scripts/launch.sh brave']
-alt-m = ['workspace M', 'exec-and-forget ~/.config/aerospace/scripts/launch.sh spotify']
+alt-n = ['workspace N', 'exec-and-forget open -a Spotify']
+alt-m = ['workspace M', 'exec-and-forget open -a Messages']
+
+# Move windows to primary workspaces
 alt-shift-y = 'move-node-to-workspace Y'
 alt-shift-u = 'move-node-to-workspace U'
 alt-shift-i = 'move-node-to-workspace I'
@@ -51,19 +70,61 @@ alt-shift-o = 'move-node-to-workspace O'
 alt-shift-p = 'move-node-to-workspace P'
 alt-shift-n = 'move-node-to-workspace N'
 alt-shift-m = 'move-node-to-workspace M'
+
+# Secondary workspaces
+alt-ctrl-y = 'workspace 2-Y'
+alt-ctrl-u = 'workspace 2-U'
+alt-ctrl-i = 'workspace 2-I'
+alt-ctrl-o = 'workspace 2-O'
+alt-ctrl-p = 'workspace 2-P'
+alt-ctrl-n = 'workspace 2-N'
+alt-ctrl-m = 'workspace 2-M'
+
+# Move windows to secondary workspaces
+alt-ctrl-shift-y = 'move-node-to-workspace 2-Y'
+alt-ctrl-shift-u = 'move-node-to-workspace 2-U'
+alt-ctrl-shift-i = 'move-node-to-workspace 2-I'
+alt-ctrl-shift-o = 'move-node-to-workspace 2-O'
+alt-ctrl-shift-p = 'move-node-to-workspace 2-P'
+alt-ctrl-shift-n = 'move-node-to-workspace 2-N'
+alt-ctrl-shift-m = 'move-node-to-workspace 2-M'
+
+# Workspace navigation
 alt-tab = 'workspace-back-and-forth'
+
+# Cycle non-empty workspaces on the focused monitor
+alt-left = 'exec-and-forget aerospace list-workspaces --monitor focused --empty no | aerospace workspace --wrap-around --stdin prev'
+alt-right = 'exec-and-forget aerospace list-workspaces --monitor focused --empty no | aerospace workspace --wrap-around --stdin next'
+
+# Move windows to physical monitors
+# 8 = leftmost, 9 = middle (three monitors only), 0 = rightmost
+alt-8 = 'move-node-to-monitor 1'
+alt-9 = 'exec-and-forget [ "$(aerospace list-monitors --count)" -eq 3 ] && aerospace move-node-to-monitor 2'
+alt-0 = 'exec-and-forget aerospace move-node-to-monitor "$(aerospace list-monitors --count)"'
+
+# Move entire workspaces to physical monitors
+alt-shift-8 = 'move-workspace-to-monitor 1'
+alt-shift-9 = 'exec-and-forget [ "$(aerospace list-monitors --count)" -eq 3 ] && aerospace move-workspace-to-monitor 2'
+alt-shift-0 = 'exec-and-forget aerospace move-workspace-to-monitor "$(aerospace list-monitors --count)"'
 alt-shift-tab = 'move-workspace-to-monitor --wrap-around next'
-# Actions
+
+# Application launchers
 alt-f = 'exec-and-forget ~/.config/aerospace/scripts/launch.sh finder'
 alt-t = 'exec-and-forget ~/.config/aerospace/scripts/launch.sh ghostty'
+
+# Window management
 alt-q = 'close'
 alt-space = 'layout floating tiling'
 alt-enter = 'fullscreen'
 alt-b = 'balance-sizes'
+
+# Layout management
 alt-r = ['flatten-workspace-tree', 'layout --root h_tiles']
 alt-slash = ['flatten-workspace-tree', 'layout --root h_accordion h_tiles']
 alt-comma = 'exec-and-forget ~/.config/aerospace/scripts/master-stack.sh'
 alt-shift-comma = 'exec-and-forget ~/.config/aerospace/scripts/master-stack.sh accordion'
+
+# Service mode
 alt-shift-semicolon = 'mode service'
 
 [mode.service.binding]
@@ -71,34 +132,44 @@ esc = 'mode main'
 r = ['reload-config', 'mode main']
 f = ['layout floating tiling', 'mode main']
 backspace = ['close-all-windows-but-current', 'mode main']
+
 alt-shift-h = ['join-with left', 'mode main']
 alt-shift-j = ['join-with down', 'mode main']
 alt-shift-k = ['join-with up', 'mode main']
 alt-shift-l = ['join-with right', 'mode main']
 
+# Automatically float utility applications
+
 [[on-window-detected]]
 if = 'test %{app-bundle-id} = com.apple.finder'
-run = "layout floating"
+run = 'layout floating'
 
 [[on-window-detected]]
 if = 'test %{app-bundle-id} = com.apple.calculator'
-run = "layout floating"
+run = 'layout floating'
 
 [[on-window-detected]]
 if = 'test %{app-bundle-id} = com.apple.systempreferences'
-run = "layout floating"
+run = 'layout floating'
 
 [[on-window-detected]]
 if = 'test %{app-bundle-id} = com.apple.ActivityMonitor'
-run = "layout floating"
+run = 'layout floating'
 
 [[on-window-detected]]
 if = 'test %{app-bundle-id} = com.apple.archiveutility'
-run = "layout floating"
+run = 'layout floating'
 
+# Dedicated Spotify workspace
 [[on-window-detected]]
 if = 'test %{app-bundle-id} = com.spotify.client'
+run = 'move-node-to-workspace N'
+
+# Dedicated Messages workspace
+[[on-window-detected]]
+if = 'test %{app-bundle-id} = com.apple.iChat'
 run = 'move-node-to-workspace M'
+# Adaptive layout for new tiled windows
 
 [[on-window-detected]]
 if = 'true'
